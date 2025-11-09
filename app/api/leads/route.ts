@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
 
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { success: false, message: 'Invalid data format', errors: error.errors },
+        { success: false, message: 'Invalid data format', errors: error.issues },
         { status: 400 }
       )
     }

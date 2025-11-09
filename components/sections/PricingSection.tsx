@@ -172,7 +172,7 @@ export default function PricingSection() {
                 </div>
 
                 <div className="text-center mb-6">
-                  {billingPeriod === 'yearly' && plan.originalPrice && (
+                  {billingPeriod === 'yearly' && 'originalPrice' in plan && (
                     <div className="text-gray-400 line-through text-lg">
                       {plan.originalPrice} ₽
                     </div>
@@ -182,7 +182,7 @@ export default function PricingSection() {
                     <span className="text-xl text-gray-600">₽</span>
                     <span className="text-gray-600">{plan.period}</span>
                   </div>
-                  {plan.savings && (
+                  {'savings' in plan && (
                     <Badge className="mt-2 bg-green-100 text-green-700 border-green-200">
                       {plan.savings}
                     </Badge>
