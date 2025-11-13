@@ -1,59 +1,65 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import { sendLeadNotification } from '@/lib/email'
 
 const leadSchema = z.object({
-  name: z.string(),
+  name: z.string().min(2),
   email: z.string().email(),
-  phone: z.string(),
-  company: z.string(),
-  monthlyRevenue: z.string(),
-  skuCount: z.string(),
-  marketplaces: z.array(z.string()),
-  source: z.string(),
-  timestamp: z.string(),
-  utm_source: z.string().optional(),
-  utm_medium: z.string().optional(),
-  utm_campaign: z.string().optional(),
+  phone: z.string().optional(),
+  skuCount: z.string().min(1),
+  categories: z.string().optional(),
+  revenue: z.string().optional(),
+  storeName: z.string().optional(),
+  problems: z.array(z.string()).optional(),
 })
 
-export async function POST(req: NextRequest) {
+export async function POST(request: NextRequest) {
   try {
-    const body = await req.json()
+    const body = await request.json()
     const validatedData = leadSchema.parse(body)
 
-    // Log the lead data (in production, send to CRM)
-    console.log('New lead received:', {
+    // Get UTM parameters from headers
+    const referer = request.headers.get('referer') || ''
+    const utmParams = new URLSearchParams(referer.split('?')[1] || '')
+
+    const leadData = {
       ...validatedData,
-      ip: req.headers.get('x-forwarded-for') || 'unknown',
-      userAgent: req.headers.get('user-agent') || 'unknown'
-    })
-
-    // Here you would typically:
-    // 1. Send to CRM (HubSpot, AmoCRM, etc.)
-    // 2. Send notification email to sales team
-    // 3. Send confirmation email to lead
-    // 4. Track conversion in analytics
-    // 5. Save to database
-
-    // Simulate processing delay
-    await new Promise(resolve => setTimeout(resolve, 500))
-
-    return NextResponse.json(
-      { success: true, message: 'Lead created successfully' },
-      { status: 201 }
-    )
-  } catch (error) {
-    console.error('Lead creation error:', error)
-
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        { success: false, message: 'Invalid data format', errors: error.issues },
-        { status: 400 }
-      )
+      source: 'landing',
+      utm_source: utmParams.get('utm_source') || 'direct',
+      utm_medium: utmParams.get('utm_medium') || 'none',
+      utm_campaign: utmParams.get('utm_campaign') || 'none',
+      created_at: new Date().toISOString(),
+      ip: request.headers.get('x-forwarded-for') || 'unknown',
     }
 
+    // Логируем
+    console.log('New lead received:', leadData)
+
+    // Отправляем email уведомление
+    try {
+      await sendLeadNotification({
+        name: validatedData.name,
+        email: validatedData.email,
+        phone: validatedData.phone,
+        skuCount: validatedData.skuCount,
+        categories: validatedData.categories,
+        revenue: validatedData.revenue,
+        storeName: validatedData.storeName,
+        problems: validatedData.problems,
+      })
+    } catch (emailError) {
+      // Логируем ошибку, но не падаем - заявка все равно сохранена
+      console.error('Failed to send email notification:', emailError)
+    }
+
+    return NextResponse.json({
+      success: true,
+      message: 'Lead created successfully'
+    })
+  } catch (error) {
+    console.error('Lead generation error:', error)
     return NextResponse.json(
-      { success: false, message: 'Failed to create lead' },
+      { error: 'Failed to process lead' },
       { status: 500 }
     )
   }

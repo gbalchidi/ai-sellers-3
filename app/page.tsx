@@ -1,23 +1,27 @@
-import HeroSection from '@/components/sections/HeroSection'
-import ProblemSection from '@/components/sections/ProblemSection'
-import SolutionSection from '@/components/sections/SolutionSection'
-import IntegrationSection from '@/components/sections/IntegrationSection'
-import CaseStudiesSection from '@/components/sections/CaseStudiesSection'
+import Hero from '@/components/sections/Hero'
+import HiddenProblemSection from '@/components/sections/HiddenProblemSection'
+import SolutionOverview from '@/components/sections/SolutionOverview'
+import HowItWorksSection from '@/components/sections/HowItWorksSection'
+import KeyFeatures from '@/components/sections/KeyFeatures'
+import Calculator from '@/components/sections/Calculator'
+import SocialProofSection from '@/components/sections/SocialProofSection'
 import PricingSection from '@/components/sections/PricingSection'
-import GuaranteesSection from '@/components/sections/GuaranteesSection'
-import CTASection from '@/components/sections/CTASection'
+import FAQ from '@/components/sections/FAQ'
+import FinalCTA from '@/components/sections/FinalCTA'
 
 export default function Home() {
   return (
     <main className="min-h-screen">
-      <HeroSection />
-      <ProblemSection />
-      <SolutionSection />
-      <IntegrationSection />
-      <CaseStudiesSection />
+      <Hero />
+      <HiddenProblemSection />
+      <SolutionOverview />
+      <HowItWorksSection />
+      <KeyFeatures />
+      <Calculator />
+      <SocialProofSection />
       <PricingSection />
-      <GuaranteesSection />
-      <CTASection />
+      <FAQ />
+      <FinalCTA />
     </main>
   )
 }
